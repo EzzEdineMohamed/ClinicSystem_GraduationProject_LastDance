@@ -1,5 +1,12 @@
 import Link from "next/link";
-import { CalendarDays, FileText, Info, Receipt, Ticket } from "lucide-react";
+import {
+  CalendarDays,
+  FileText,
+  Info,
+  Phone,
+  Receipt,
+  Ticket,
+} from "lucide-react";
 import { requireRole } from "@/lib/auth";
 import { authErrorMessage } from "@/lib/api-messages";
 import { cairoToday, formatDay } from "@/lib/dates";
@@ -108,10 +115,7 @@ export default async function PatientTests({
 
   return (
     <>
-      <PageTitle
-        title="التحاليل والأشعة"
-        subtitle="الحجز من استقبال العيادة، والنتيجة تظهر هنا"
-      />
+      <PageTitle title="التحاليل والأشعة" />
 
       <div className="mb-6 flex gap-2">
         {(["lab", "radiology"] as const).map((t) => (
@@ -122,6 +126,17 @@ export default async function PatientTests({
           </Button>
         ))}
       </div>
+
+      <a
+        href="tel:+201151516684"
+        className="mb-6 inline-flex w-fit items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm text-primary hover:bg-primary/15"
+      >
+        <Phone className="size-4" />
+        <span>للحجز بطرق أخرى، اتصل بالعيادة على</span>
+        <span dir="ltr" className="font-bold">
+          01151516684
+        </span>
+      </a>
 
       {error && (
         <Alert variant="destructive" className="mb-4">
