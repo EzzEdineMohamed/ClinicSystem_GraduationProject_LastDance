@@ -142,7 +142,7 @@ export default async function NurseServiceOrders({
                       <Badge variant="secondary">بدون ملف</Badge>
                     )}
                   </TableCell>
-                  <TableCell dir="ltr" className="text-start">
+                  <TableCell dir="rtl" className="text-start">
                     {person.phone}
                   </TableCell>
                   <TableCell>{o.service_name}</TableCell>
