@@ -7,7 +7,13 @@
 // ---------- Types: قيم محددة (union) ----------------------------------
 
 /** الأدوار الأربعة. أي قيمة غيرهم TypeScript هيرفضها */
-export type Role = "patient" | "nurse" | "doctor" | "admin" | "technician";
+export type Role =
+  | "patient"
+  | "nurse"
+  | "doctor"
+  | "admin"
+  | "technician"
+  | "pharmacist";
 
 /** النوع */
 export type Gender = "male" | "female";

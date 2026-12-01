@@ -1,8 +1,3 @@
-// =====================================================================
-// صفحة "سجل حجوزاتي": /patient/appointments
-// Server Component: بيجيب حجوزات المريض بتوكنه، والـ RLS بيرجّع حجوزاته هو بس.
-// =====================================================================
-
 import Link from "next/link";
 import {
   CalendarDays,
@@ -14,16 +9,18 @@ import {
 import { requireRole } from "@/lib/auth";
 import { authErrorMessage } from "@/lib/api-messages";
 import { bookingApi } from "@/lib/booking-api";
+import { pharmacyApi } from "@/lib/pharmacy-api";
 import { cairoToday, formatDay } from "@/lib/dates";
 import { formatMoney, formatTime } from "@/lib/format";
 import type { MyAppointment } from "@/types/booking";
+import type { PrescriptionOrder } from "@/types/pharmacy";
 import { PageTitle } from "@/components/coming-next";
 import { PrescriptionButton } from "@/components/prescription-button";
+import { SendToPharmacy } from "@/components/patient/send-to-pharmacy";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
-/** الحالة اللي بتظهر للمريض. "لم يحضر" = محجوز ويومه عدّى */
 function statusOf(a: MyAppointment, today: string) {
   if (a.status === "cancelled")
     return { label: "ملغي", variant: "destructive" as const };
@@ -34,7 +31,15 @@ function statusOf(a: MyAppointment, today: string) {
   return { label: "محجوز", variant: "outline" as const };
 }
 
-function AppointmentCard({ a, today }: { a: MyAppointment; today: string }) {
+function AppointmentCard({
+  a,
+  today,
+  pharmacy,
+}: {
+  a: MyAppointment;
+  today: string;
+  pharmacy?: PrescriptionOrder;
+}) {
   const status = statusOf(a, today);
   return (
     <article className="grid gap-3 rounded-xl border bg-card p-4 sm:p-5">
@@ -79,7 +84,6 @@ function AppointmentCard({ a, today }: { a: MyAppointment; today: string }) {
         </p>
       )}
 
-      {/* التشخيص والروشتة: للحجز اللي اتكشف بس */}
       {a.status === "attended" && (
         <div className="grid gap-1 rounded-lg bg-muted/50 p-3 text-sm">
           <p className="flex items-center gap-1.5 font-semibold">
@@ -89,11 +93,12 @@ function AppointmentCard({ a, today }: { a: MyAppointment; today: string }) {
             {a.diagnosis ?? "لم يكتب الطبيب تشخيصًا"}
           </p>
           {a.prescription_path ? (
-            <div className="mt-1">
+            <div className="mt-1 flex flex-wrap items-start gap-3">
               <PrescriptionButton
                 path={a.prescription_path}
                 label="تحميل الوصفة الطبية"
               />
+              <SendToPharmacy appointmentId={a.id} order={pharmacy} />
             </div>
           ) : (
             a.diagnosis && (
@@ -113,19 +118,22 @@ export default async function PatientAppointments() {
   const today = cairoToday();
 
   let appointments: MyAppointment[] = [];
+  let prescriptions: PrescriptionOrder[] = [];
   let error: string | undefined;
   try {
-    appointments = await bookingApi.myAppointments(user.token);
+    [appointments, prescriptions] = await Promise.all([
+      bookingApi.myAppointments(user.token),
+      pharmacyApi.mine(user.token),
+    ]);
   } catch (err) {
     error = authErrorMessage(err);
   }
 
-  // الجاية: محجوزة ويومها النهارده أو بعد كده، الأقرب الأول
   const upcoming = appointments
     .filter((a) => a.status === "booked" && a.appointment_date >= today)
     .reverse();
-  // الباقي: اللي عدّت أو اتكشفت أو اتلغت، الأحدث الأول
   const past = appointments.filter((a) => !upcoming.includes(a));
+  const pharmacyOf = new Map(prescriptions.map((o) => [o.appointment_id, o]));
 
   return (
     <>
@@ -162,7 +170,12 @@ export default async function PatientAppointments() {
           <h2 className="mb-3 text-lg font-bold">الحجوزات السابقة</h2>
           <div className="grid gap-3">
             {past.map((a) => (
-              <AppointmentCard key={a.id} a={a} today={today} />
+              <AppointmentCard
+                key={a.id}
+                a={a}
+                today={today}
+                pharmacy={pharmacyOf.get(a.id)}
+              />
             ))}
           </div>
         </section>

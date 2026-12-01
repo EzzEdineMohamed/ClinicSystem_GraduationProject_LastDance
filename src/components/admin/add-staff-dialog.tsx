@@ -29,6 +29,7 @@ const LABEL: Record<StaffRole, string> = {
   nurse: "سكرتيرة",
   doctor: "طبيب",
   technician: "فني معمل",
+  pharmacist: "صيدلي",
 };
 
 export function AddStaffDialog({ role }: { role: StaffRole }) {

@@ -12,6 +12,7 @@ import {
   ClipboardList,
   Menu,
   X,
+  Pill,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LinkPending } from "@/components/link-pending";
@@ -21,6 +22,7 @@ const LINKS = [
   { href: "/admin/doctors", label: "الأطباء", icon: Stethoscope },
   { href: "/admin/nurses", label: "السكرتارية", icon: UserRound },
   { href: "/admin/technicians", label: "فني المعمل", icon: FlaskConical },
+  { href: "/admin/pharmacists", label: "الصيادلة", icon: Pill },
   { href: "/admin/patients", label: "المرضى", icon: Users },
   { href: "/admin/services", label: "الخدمات", icon: ClipboardList },
 ];

@@ -8,7 +8,10 @@ import { Role } from "./auth";
 // ---------- Types ------------------------------------------------------
 
 /** الموظفين اللي الأدمن بيعملهم: دكتور أو ممرضة بس */
-export type StaffRole = Extract<Role, "doctor" | "nurse" | "technician">;
+export type StaffRole = Extract<
+  Role,
+  "doctor" | "nurse" | "technician" | "pharmacist"
+>;
 
 // ---------- اللي بيرجع من الباك أند ------------------------------------
 

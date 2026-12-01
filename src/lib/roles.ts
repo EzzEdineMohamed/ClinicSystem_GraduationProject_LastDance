@@ -10,6 +10,7 @@ export const ROLES: readonly Role[] = [
   "doctor",
   "admin",
   "technician",
+  "pharmacist",
 ];
 
 /** The one area each role is allowed into. */
@@ -19,6 +20,7 @@ export const ROLE_HOME: Record<Role, string> = {
   doctor: "/doctor",
   admin: "/admin",
   technician: "/technician",
+  pharmacist: "/pharmacist",
 };
 
 export const ROLE_LABEL: Record<Role, string> = {
@@ -27,6 +29,7 @@ export const ROLE_LABEL: Record<Role, string> = {
   doctor: "طبيب",
   admin: "مدير العيادة",
   technician: "فني المعمل والأشعة",
+  pharmacist: "صيدلي",
 };
 
 /** Which role owns a given path, or null if the path is not role-protected. */
